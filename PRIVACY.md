@@ -10,6 +10,7 @@ TCG Order Printer prints TCGplayer packing slips and address labels on your own 
 - **The packing-slip PDF**: it contains the buyer's name and shipping address. The extension passes it only to the local print helper on your computer, over Chrome native messaging.
 - **Downloads** (`downloads` permission): used only to detect when a packing slip was saved to disk instead of captured, so it can tell you nothing was printed. It does not read your download history beyond that event.
 - **Local storage**: the result of your most recent print (order number, status, time), shown in the toolbar popup.
+- **Session memory**: up to 128 recent order numbers with a fingerprint of each PDF, kept for five minutes to avoid printing the same slip twice. It is cleared when the browser closes.
 
 ## What it does not do
 

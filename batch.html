@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan a batch · TCG Order Printer</title>
+<link rel="stylesheet" href="batch.css">
+<script defer src="batch.js"></script>
+</head>
+<body>
+<header>
+  <strong><svg viewBox="0 0 32 32" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 11V3h18v8M7 23H3V11h26v12h-4M8 18h16v11H8zM22 14h3m-13 8h8m-8 3h6"/></svg>TCG Order Printer</strong>
+  <span>Offline planner · 4×6 sheets</span>
+</header>
+<main>
+  <h1>Plan a batch</h1>
+  <p class="intro">Allow one address label after each order’s slips. The Print Both bundle accepts up to 64 slip pages per PDF.</p>
+  <section class="inputs" aria-label="Order counts">
+    <div>
+      <label for="counts">Slip pages per order</label>
+      <p class="hint" id="help">Use spaces, commas or new lines. Enter counts only, without names or order IDs.</p>
+      <textarea id="counts" rows="3" spellcheck="false" autocomplete="off" aria-describedby="help">42 20 11 7 41 8</textarea>
+    </div>
+    <div>
+      <label for="sample">Try an example</label>
+      <select id="sample">
+        <option value="">Choose an example</option>
+        <option value="42 20 11 7 41 8" selected>Three exports</option>
+        <option value="60 4">Exactly 64 pages</option>
+        <option value="60 5">One over the limit</option>
+        <option value="65">Single 65-page order</option>
+      </select>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+      <button id="open">Open plan JSON</button>
+      <button id="save">Save counts</button>
+      <p class="hint">Both printer helpers can make a counts file with the <code>plan</code> command.</p>
+    </div>
+  </section>
+  <div role="status" aria-live="polite" aria-atomic="true" id="status"></div>
+  <div id="report" hidden>
+    <section class="totals" aria-label="Entire run">
+      <div><b id="slips"></b>Slip pages</div>
+      <div><b id="labels"></b>Labels</div>
+      <div><b id="sheets"></b>Total sheets</div>
+      <div><b id="exports"></b>Exports</div>
+    </section>
+    <p id="note"></p>
+    <section id="batch" class="detail" aria-labelledby="groupTitle">
+      <div class="row">
+        <h2 id="groupTitle"></h2>
+        <div class="actions">
+          <button id="prev">Previous</button>
+          <button id="next">Next</button>
+          <button id="print" class="primary">Print checklist</button>
+        </div>
+      </div>
+      <p id="capacity"></p>
+      <div class="track" aria-hidden="true"><div id="fill"></div></div>
+      <table>
+        <caption>Sheet positions in this export</caption>
+        <thead><tr><th scope="col">Order</th><th scope="col">Slip sheets</th><th scope="col">Label sheet</th></tr></thead>
+        <tbody id="positions"></tbody>
+      </table>
+      <p class="hint">Order numbers here show first appearance in the counts list. Each export starts at sheet 1. Print checklist covers this export only.</p>
+    </section>
+  </div>
+  <footer>This planner never opens a PDF, sends a job or checks a printer. Use a fresh export of each group of complete orders. Never cut a PDF at an estimated sheet position.</footer>
+  <noscript>Enable JavaScript to calculate the groups locally.</noscript>
+</main>
+</body>
+</html>
