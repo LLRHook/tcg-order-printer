@@ -311,15 +311,13 @@ export function initBackground(chromeApi, options = {}) {
   });
 
   chromeApi.tabs?.onUpdated?.addListener((tabId, changeInfo, tab) => {
-    if (changeInfo.url === undefined && changeInfo.status !== 'loading') return;
+    // A "loading" status alone is not navigation: a frame can load between the
+    // click and the PDF. Reloads are caught by documentId when arming again.
+    if (changeInfo.url === undefined) return;
     exclusively(async () => {
       const p = await getPending();
       if (!p || p.phase !== 'armed' || p.tabId !== tabId) return;
-      if (changeInfo.status === 'loading') {
-        await chromeApi.storage.session.remove('pending');
-        return;
-      }
-      if (orderFromUrl(changeInfo.url || '') !== p.orderId) {
+      if (orderFromUrl(changeInfo.url) !== p.orderId) {
         await chromeApi.storage.session.remove('pending');
       }
     }).catch(() => {});

@@ -506,20 +506,21 @@ test('15s duplicate window measures from real prints and never restarts on skipp
   assert.equal(h.nativeCalls.filter(c => c.msg.command === 'print').length, 3);
 });
 
-test('same-tab reload clears armed pending and prior-order download does not cancel newly armed order', async () => {
+test('a frame loading keeps the armed print, a reload replaces it, and prior-order download does not cancel newly armed order', async () => {
   const urlA = `https://sellerportal.tcgplayer.com/orders/${ORDER_A}`;
   const urlB = `https://sellerportal.tcgplayer.com/orders/${ORDER_B}`;
   const now = Date.now();
   const h = createHarness({ tabs: [{ id: 1, url: urlA }], startTime: now });
 
-  // 1. Reload via tabs.onUpdated status:'loading' clears armed pending on same URL
+  // 1. A loading status without a new URL must not drop the print in progress
   await h.send({ type: 'TCGPRINT_ARM', orderId: ORDER_A, token: makeUuid(91), clientVersion: '1.1.0' }, h.orderSender(1, ORDER_A, { documentId: 'd1' }));
   h.emitTabUpdated(1, { status: 'loading' }, { id: 1, url: urlA });
   await new Promise(r => setTimeout(r, 10));
+  assert.equal(h.sessionStore.get('pending')?.token, makeUuid(91));
   const afterReload = await h.send({ type: 'TCGPRINT_ARM', orderId: ORDER_A, token: makeUuid(92), clientVersion: '1.1.0' }, h.orderSender(1, ORDER_A, { documentId: 'd2' }));
   assert.equal(afterReload.ok, true);
 
-  // 2. Lazy documentId mismatch also evicts stale armed pending even without tabs.onUpdated
+  // 2. A reloaded page has a new documentId, which evicts the old armed print
   const lazyReload = await h.send({ type: 'TCGPRINT_ARM', orderId: ORDER_A, token: makeUuid(93), clientVersion: '1.1.0' }, h.orderSender(1, ORDER_A, { documentId: 'd3' }));
   assert.equal(lazyReload.ok, true);
 

@@ -36,7 +36,7 @@ test('fictional slips distinguish a repeat at 15s, a new click at 16s and a repl
 
 // Exercise the actual page entry points. Every unexpected Chrome API read
 // fails, even if a caller later catches the exception.
-test('opening the popup and rehearsing every case makes no calls or submissions', async t => {
+test('popup and setup check the helper on opening, and the optional demo makes no calls', async t => {
   const calls = [];
   const unexpected = name => { calls.push(name); throw new Error(name); };
   const runtime = {
@@ -55,7 +55,9 @@ test('opening the popup and rehearsing every case makes no calls or submissions'
     globalThis[key] = value;
     t.after(() => { delete globalThis[key]; });
   }
-  addGlobal('chrome', guard({ runtime: guard(runtime) }));
+  const storage = { local: { get: async () => ({}) } };
+  addGlobal('chrome', guard({ runtime: guard(runtime), storage }));
+  const settled = () => new Promise(resolve => setImmediate(resolve));
   t.mock.method(globalThis, 'fetch', () => unexpected('fetch'));
   addGlobal('print', () => unexpected('print'));
   addGlobal('Option', class {
@@ -77,14 +79,31 @@ test('opening the popup and rehearsing every case makes no calls or submissions'
         add(option) { this.options.push(option); this.value ??= option.value; },
         addEventListener(type, listener) { this[type] = listener; },
         setAttribute(key, value) { this[key] = value; },
+        'aria-pressed': tag.match(/aria-pressed="([^"]+)"/)?.[1],
       });
     }
   }
   load('popup');
   await import('../popup.js');
+  await settled();
+  assert.deepEqual(calls, [{ type: 'TCGPRINT_PING' }]);
+  assert.equal(get('status').textContent, 'Helper connected · Fictional printer');
+  calls.length = 0;
+
   load('setup');
+  assert.equal(get('connect')['aria-pressed'], 'true');
   await import('../setup.js');
+  await settled();
+  assert.equal(get('installation').hidden, false);
+  assert.equal(get('rehearsal').hidden, true);
+  assert.equal(get('extension-id').textContent, 'fictional-extension');
+  assert.deepEqual(calls, [{ type: 'TCGPRINT_PING' }]);
+  assert.equal(get('status-title').textContent, 'Helper connected');
+  calls.length = 0;
+
+  get('offline').click();
   assert.equal(get('installation').hidden, true);
+  assert.equal(get('rehearsal').hidden, false);
   assert.equal(get('outcome').dataset.kind, 'pass');
   for (const option of get('scenario').options) {
     get('scenario').value = option.value;
@@ -92,14 +111,9 @@ test('opening the popup and rehearsing every case makes no calls or submissions'
     assert.equal(get('outcome').dataset.kind, expected[option.value]);
     await get('check').click(); // Even a programmatic click while hidden is inert.
   }
+  assert.deepEqual(calls, []);
   get('connect').click();
   assert.equal(get('rehearsal').hidden, true);
-  assert.deepEqual(calls, []);
   await get('check').click();
   assert.deepEqual(calls, [{ type: 'TCGPRINT_PING' }]);
-  assert.equal(get('status-title').textContent, 'Helper connected');
-  get('offline').click();
-  assert.equal(get('installation').hidden, true);
-  get('scenario').change();
-  assert.equal(calls.length, 1);
 });

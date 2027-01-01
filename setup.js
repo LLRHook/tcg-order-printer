@@ -20,11 +20,9 @@ function showSetup(online) {
   $('connect').setAttribute('aria-pressed', String(online));
   $('rehearsal').hidden = online;
   $('installation').hidden = !online;
-  if (online) {
-    $('extension-id').textContent = chrome.runtime.id;
-    $('version').textContent = 'v' + chrome.runtime.getManifest().version;
-  }
 }
+$('extension-id').textContent = chrome.runtime.id;
+$('version').textContent = 'v' + chrome.runtime.getManifest().version;
 $('offline').addEventListener('click', () => showSetup(false));
 $('connect').addEventListener('click', () => showSetup(true));
 
@@ -52,3 +50,4 @@ document.querySelectorAll('[data-copy]').forEach(button => button.addEventListen
     const label = button.textContent; button.textContent = 'Copied'; setTimeout(() => { button.textContent = label; }, 1500);
   } catch {}
 }));
+check();

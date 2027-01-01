@@ -12,19 +12,19 @@ Clicking twice never double-prints the same click, and a slip for a different or
 
 ## Setup
 
-1. Install the extension. The setup page opens in **Offline rehearsal**. You can reopen it from **Setup** in the toolbar popup.
-2. Choose **Printer setup** and install the print helper (macOS):
+1. Install the extension. The setup page opens and checks for the print helper. You can reopen it from **Setup** in the toolbar popup.
+2. Install the print helper (macOS):
    ```sh
    git clone https://github.com/LLRHook/tcg-order-printer-helper.git
    cd tcg-order-printer-helper
    ./install.sh
    ```
 3. In the wizard, pick your label printer, enter your return address and paste the extension ID shown on the setup page.
-4. Restart the browser and choose **Printer setup → Check connection**. A reply confirms the helper is reachable. It doesn't test physical printing. In the toolbar, **Check helper** also shows your last print result.
+4. Restart the browser and reopen **Setup**, or choose **Check connection**. A reply confirms the helper is reachable. It doesn't test physical printing. The toolbar popup makes the same check when it opens and shows your last print result.
 
-### Try a fictional order
+### Optional demo
 
-In **Offline rehearsal**, change **Sample scenario** to compare the order IDs on the slip and label. Each selection starts over with fictional history. No printer, seller account or helper is required. The rehearsal never opens an order, reads print history, contacts the helper or submits a job.
+Choose **Demo (optional)** on the setup page to try a fictional order. Change **Sample scenario** to compare the order IDs on the slip and label. Each selection starts over with fictional history. No printer, seller account or helper is required. The rehearsal never opens an order, reads print history, contacts the helper or submits a job.
 
 The extension skips a new click for the same order and PDF up to and including 15 seconds after a successful print. A skipped click doesn't extend that window. Replaying an already handled click is a separate check against up to 128 recent requests kept for at most five minutes.
 
@@ -34,7 +34,7 @@ Works in Chrome, Edge, Brave, Arc, Vivaldi, Chromium and Helium on macOS with an
 
 ### Plan an export with page counts
 
-Open **Plan a batch** under **Offline rehearsal**, or open `batch.html` from a
+Open **Plan a batch** at the end of **Printer setup**, or open `batch.html` from a
 local copy of this repository. The planner uses no extension APIs, seller pages
 or printer connections. Try these three inputs.
 
@@ -84,7 +84,7 @@ Load the folder unpacked at `chrome://extensions` (Developer mode). The manifest
 | `pdf-bridge.js` | Main-world script that captures the PDF bytes from TCGplayer's own export |
 | `content.js` | Adds the button, drives the native export, relays the PDF |
 | `background.js` | Validates the sender and order, talks to the native helper |
-| `setup.html`, `rehearsal.js` | Offline sample scenarios, first-run setup and manual connection check |
+| `setup.html`, `rehearsal.js` | First-run setup with a connection check, and the optional demo |
 
 ## Issues
 

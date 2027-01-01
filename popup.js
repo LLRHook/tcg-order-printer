@@ -22,3 +22,4 @@ async function check() {
 }
 $('check').addEventListener('click', check);
 $('setup').addEventListener('click', () => { chrome.tabs.create({ url: chrome.runtime.getURL('setup.html') }); window.close(); });
+check();

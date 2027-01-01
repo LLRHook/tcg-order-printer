@@ -42,14 +42,11 @@ await new Promise(r => setTimeout(r, 1500));
 const setup = ctx.pages().find(p => p.url().includes('/setup.html')) || await ctx.newPage();
 check('setup page opens on install', setup.url().includes('setup.html'));
 if (!setup.url().includes('setup.html')) await setup.goto(`chrome-extension://${id}/setup.html`);
-check('setup starts offline', await setup.isVisible('#rehearsal') && await setup.isHidden('#check'));
-await setup.click('#connect');
-await setup.click('#check');
+check('setup opens on printer setup', await setup.isVisible('#check') && await setup.isHidden('#rehearsal'));
 await setup.waitForFunction(() => !document.getElementById('check').disabled, null, { timeout: 15000 });
 check('setup page reports helper connection', await setup.textContent('#status-title') === 'Helper connected', await setup.textContent('#status-detail'));
 check('setup page shows extension id', await setup.textContent('#extension-id') === id);
 const popup = await ctx.newPage(); await popup.goto(`chrome-extension://${id}/popup.html`);
-await popup.click('#check');
 await popup.waitForFunction(() => !document.getElementById('status').textContent.startsWith('Checking'));
 check('popup reports helper connection', (await popup.textContent('#status')).startsWith('Helper connected'), await popup.textContent('#status'));
 // content script on a stubbed order page
