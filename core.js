@@ -4,6 +4,9 @@ export const FILE_RE = /^TCGplayer_PackingSlips_[A-Za-z0-9_ -]+(?:\s*\(\d+\))?\.
 export const UUID_RE = /^[a-f0-9-]{36}$/i;
 export const MAX_PDF_BYTES = 16 * 1024 * 1024;
 export const MAX_PDF_BASE64_BYTES = 24 * 1024 * 1024;
+export const DUPLICATE_WINDOW_MS = 15000;
+export const RECENT_TOKEN_TTL_MS = 300000;
+export const MAX_RECENT_PRINTS = 128;
 
 const B64_VALID = new Uint8Array(128);
 for (let c = 65; c <= 90; c++) B64_VALID[c] = 1;
@@ -88,7 +91,7 @@ export function inspectPdfBase64(pdfBase64, maxLength = MAX_PDF_BASE64_BYTES) {
   return { ok: true, fingerprint };
 }
 
-export function pruneRecentPrints(entries, now = Date.now(), { maxEntries = 128, ttlMs = 300000 } = {}) {
+export function pruneRecentPrints(entries, now = Date.now(), { maxEntries = MAX_RECENT_PRINTS, ttlMs = RECENT_TOKEN_TTL_MS } = {}) {
   if (!Array.isArray(entries) || entries.length === 0) return [];
   const fresh = [];
   for (let i = 0; i < entries.length; i++) {
@@ -99,7 +102,7 @@ export function pruneRecentPrints(entries, now = Date.now(), { maxEntries = 128,
   return fresh.length > maxEntries ? fresh.slice(fresh.length - maxEntries) : fresh;
 }
 
-export function findDuplicatePrint(entries, { token, orderId, fingerprint, now = Date.now(), duplicateWindowMs = 15000, tokenTtlMs = 300000 } = {}) {
+export function findDuplicatePrint(entries, { token, orderId, fingerprint, now = Date.now(), duplicateWindowMs = DUPLICATE_WINDOW_MS, tokenTtlMs = RECENT_TOKEN_TTL_MS } = {}) {
   if (!Array.isArray(entries) || entries.length === 0) return null;
   let contentMatch = null;
   for (let i = entries.length - 1; i >= 0; i--) {

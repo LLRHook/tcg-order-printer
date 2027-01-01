@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { initBackground } from '../background.js';
 import { HOST } from '../core.js';
+import { rehearse } from '../rehearsal.js';
 
 const ORDER_A = 'ABCD1234-EF5678-9ABCD';
 const ORDER_B = 'WXYZ9876-AB1234-5CDEF';
@@ -468,6 +469,24 @@ test('blocks concurrent native prints even if an in-flight print outlasts the 90
   releases.splice(0).forEach(fn => fn());
   assert.equal((await p1).ok, true);
   assert.equal(h.nativeCalls.filter(c => c.msg.command === 'print').length, 1);
+});
+
+test('rehearsal matches the mocked worker on the inclusive cutoff, revised bytes and replay', async () => {
+  for (const [id, elapsed] of [['repeat', 15000], ['later', 16000], ['changed', 5000], ['replay', 60000]]) {
+    const { order: orderId, kind } = rehearse(id);
+    const h = createHarness({ tabs: [{ id: 1, url: `https://sellerportal.tcgplayer.com/orders/${orderId}` }] });
+    const sender = h.orderSender(1, orderId);
+    const arm = token => h.send({ type: 'TCGPRINT_ARM', orderId, token, clientVersion: '1.1.0' }, sender);
+    const pdf = (token, tag) => h.send({ type: 'TCGPRINT_PDF', orderId, token, pdfBase64: makePdfBase64(tag) }, sender);
+    assert.ok((await arm(makeUuid(1))).ok);
+    assert.equal((await pdf(makeUuid(1), 'sample')).state, 'completed');
+    h.advance(elapsed);
+    const token = id === 'replay' ? makeUuid(1) : makeUuid(2);
+    if (id !== 'replay') assert.ok((await arm(token)).ok);
+    const result = await pdf(token, id === 'changed' ? 'revision' : 'sample');
+    assert.equal(result.state, kind === 'pass' ? 'completed' : 'duplicate', id);
+    assert.equal(h.nativeCalls.filter(c => c.msg.command === 'print').length, kind === 'pass' ? 2 : 1, id);
+  }
 });
 
 test('15s duplicate window measures from real prints and never restarts on skipped duplicates', async () => {

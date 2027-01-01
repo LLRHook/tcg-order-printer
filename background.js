@@ -3,6 +3,9 @@ import {
   ORDER_RE,
   UUID_RE,
   MAX_PDF_BASE64_BYTES,
+  DUPLICATE_WINDOW_MS,
+  RECENT_TOKEN_TTL_MS,
+  MAX_RECENT_PRINTS,
   orderFromUrl,
   eligibleDownload,
   describeError,
@@ -15,9 +18,6 @@ const SELLER_ORIGIN = 'https://sellerportal.tcgplayer.com';
 const RECENT_STORAGE_KEY = 'recentPrints';
 const DEFAULT_PENDING_TTL_MS = 90000;
 const DEFAULT_HEALTH_CACHE_TTL_MS = 15000;
-const DEFAULT_DUPLICATE_WINDOW_MS = 15000;
-const DEFAULT_RECENT_TOKEN_TTL_MS = 300000;
-const DEFAULT_MAX_RECENT_PRINTS = 128;
 
 function urlOrigin(value) { try { return new URL(value).origin; } catch { return null; } }
 
@@ -26,9 +26,9 @@ export function initBackground(chromeApi, options = {}) {
   const now = options.now || (() => Date.now());
   const pendingTtlMs = options.pendingTtlMs ?? DEFAULT_PENDING_TTL_MS;
   const healthCacheTtlMs = options.healthCacheTtlMs ?? DEFAULT_HEALTH_CACHE_TTL_MS;
-  const duplicateWindowMs = options.duplicateWindowMs ?? DEFAULT_DUPLICATE_WINDOW_MS;
-  const recentTokenTtlMs = options.recentTokenTtlMs ?? DEFAULT_RECENT_TOKEN_TTL_MS;
-  const maxRecentPrints = options.maxRecentPrints ?? DEFAULT_MAX_RECENT_PRINTS;
+  const duplicateWindowMs = options.duplicateWindowMs ?? DUPLICATE_WINDOW_MS;
+  const recentTokenTtlMs = options.recentTokenTtlMs ?? RECENT_TOKEN_TTL_MS;
+  const maxRecentPrints = options.maxRecentPrints ?? MAX_RECENT_PRINTS;
 
   let serial = Promise.resolve();
   let helperHealthyUntil = 0;

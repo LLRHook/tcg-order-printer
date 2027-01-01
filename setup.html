@@ -16,9 +16,41 @@
     </div>
   </header>
 
-  <section id="status-card" class="card" aria-live="polite">
-    <div class="status-row"><span id="status-dot" class="dot"></span><strong id="status-title">Checking the print helper…</strong></div>
-    <p id="status-detail"></p>
+  <div class="modes" role="group" aria-label="Setup view">
+    <button type="button" id="offline" aria-pressed="true" aria-controls="rehearsal">Offline rehearsal</button>
+    <button type="button" id="connect" aria-pressed="false" aria-controls="installation">Printer setup</button>
+  </div>
+
+  <section id="rehearsal" class="card" aria-labelledby="sample-heading">
+    <h2 id="sample-heading">Try a fictional order</h2>
+    <p>Nothing is sent, saved or printed. This rehearsal doesn’t check your helper or printer.</p>
+    <label for="scenario">Sample scenario</label>
+    <select id="scenario"></select>
+    <div role="status" aria-atomic="true">
+      <div class="pair">
+        <div class="document">
+          <span class="paper slip" aria-hidden="true"></span>
+          <div>Packing slip<code id="slip-id"></code></div>
+        </div>
+        <div class="document">
+          <span class="paper label" aria-hidden="true"></span>
+          <div>Order for 4×6 label<code id="order-id"></code></div>
+        </div>
+      </div>
+      <div id="outcome">
+        <strong id="decision"></strong>
+        <p id="reason"></p>
+      </div>
+    </div>
+    <p class="sequence">The helper checks the packing slip first, then creates the matching address label. It controls the physical page order.</p>
+  </section>
+
+  <div id="installation" hidden>
+  <section id="status-card" class="card">
+    <div role="status" aria-atomic="true">
+      <div class="status-row"><span id="status-dot" class="dot"></span><strong id="status-title">Connection not checked</strong></div>
+      <p id="status-detail">Check connection contacts the local print helper. It won’t print anything.</p>
+    </div>
     <button id="check" type="button">Check connection</button>
   </section>
 
@@ -41,6 +73,7 @@ cd tcg-order-printer-helper
       <p>Then open any order in the TCGplayer Seller Portal and click <strong>Print both</strong> next to Packing Slip.</p>
     </li>
   </ol>
+  </div>
 
   <footer>
     <a href="https://github.com/LLRHook/tcg-order-printer" target="_blank" rel="noopener">Source &amp; help</a> ·
@@ -49,6 +82,6 @@ cd tcg-order-printer-helper
     <span id="version"></span>
   </footer>
 </main>
-<script src="setup.js"></script>
+<script src="setup.js" type="module"></script>
 </body>
 </html>
