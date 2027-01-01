@@ -32,6 +32,39 @@ A changed PDF or a later click can pass these checks. The helper still checks th
 
 Works in Chrome, Edge, Brave, Arc, Vivaldi, Chromium and Helium on macOS with any CUPS printer that takes 4×6 labels (tested on a Munbyn RW403B).
 
+### Plan an export with page counts
+
+Open **Plan a batch** under **Offline rehearsal**, or open `batch.html` from a
+local copy of this repository. The planner uses no extension APIs, seller pages
+or printer connections. Try these three inputs.
+
+| Slip pages per order | Suggested exports for Print Both | 4×6 sheets |
+| --- | --- | --- |
+| `60 4` | One export of 64 native slip pages | 66 |
+| `60 5` | Two exports, one complete order each | 61 then 6 |
+| `65` | Stop and review the single order | 66 estimated, no export plan |
+
+The 64-page input limit belongs to the separate **Print Both** bundle. The
+original TCG Order Printer helper can accept larger exports. This planner leaves
+both printing policies intact. It preserves order and never recommends cutting
+an individual order in half. The checklist shows where each address label falls
+in the resulting output. Numbers refer to first appearance, without order IDs.
+
+To use counts from an actual export, run the updated helper on your Mac.
+
+```sh
+H="$HOME/Library/Application Support/TCGOrderPrinter/runtime/bin/python"
+"$H" -m tcg_order_printer_helper plan "slips.pdf" --save "batch.json"
+```
+
+Choose **Open plan JSON** and select the new file. Both helpers use
+`tcg-slip-plan/v1`. The document contains counts per order, the two page totals
+and an interleaving flag. If an order's pages are separated in the input,
+request a fresh export of that group of complete orders. Manual edits clear the
+page-order check. **Save counts** downloads only this data. Plans support up
+to 5,000 orders and 256 KiB. No plan can confirm address fit, printer stock or
+physical delivery.
+
 ## Privacy
 
 Order data stays on your computer. See [PRIVACY.md](PRIVACY.md).
