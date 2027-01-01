@@ -105,7 +105,11 @@ export function initBackground(chromeApi, options = {}) {
     }
     try {
       const tab = await chromeApi.tabs.get(p.tabId);
-      return orderFromUrl(tab?.url || '') !== p.orderId;
+      if (orderFromUrl(tab?.url || '') !== p.orderId) return true;
+      // Rejects once the page that clicked is gone, such as after a reload, so
+      // an order in another tab need not wait for the request to expire.
+      if (p.documentId) await chromeApi.tabs.sendMessage(p.tabId, { type: 'TCGPRINT_PROBE' }, { documentId: p.documentId });
+      return false;
     } catch {
       return true;
     }
@@ -312,7 +316,7 @@ export function initBackground(chromeApi, options = {}) {
 
   chromeApi.tabs?.onUpdated?.addListener((tabId, changeInfo, tab) => {
     // A "loading" status alone is not navigation: a frame can load between the
-    // click and the PDF. Reloads are caught by documentId when arming again.
+    // click and the PDF. Reloads are caught by documentId on the next print.
     if (changeInfo.url === undefined) return;
     exclusively(async () => {
       const p = await getPending();

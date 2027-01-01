@@ -75,7 +75,11 @@ function createHarness({ nativeHandler, tabs = [], startTime = 1_700_000_000_000
         createdTabs.push(created);
         return created;
       },
-      sendMessage: async (tabId, msg) => { tabMessages.push({ tabId, msg }); },
+      sendMessage: async (tabId, msg, options) => {
+        const live = tabsMap.get(tabId)?.documentId;
+        if (options?.documentId && live && live !== options.documentId) throw new Error('Could not establish connection. Receiving end does not exist.');
+        tabMessages.push({ tabId, msg });
+      },
       onRemoved: { addListener: fn => listeners.tabRemoved.push(fn) },
       onUpdated: { addListener: fn => listeners.tabUpdated.push(fn) },
     },
@@ -539,4 +543,17 @@ test('a frame loading keeps the armed print, a reload replaces it, and prior-ord
   h.emitDownloadChanged({ id: 99, state: { current: 'complete' } });
   await new Promise(r => setTimeout(r, 15));
   assert.equal(h.sessionStore.get('pending')?.orderId, ORDER_B);
+});
+
+test('an order in another tab waits for a live print but not for a reloaded page', async () => {
+  const url = id => `https://sellerportal.tcgplayer.com/orders/${id}`;
+  const h = createHarness({ tabs: [{ id: 1, url: url(ORDER_A), documentId: 'd1' }, { id: 2, url: url(ORDER_B), documentId: 'd2' }] });
+  const arm = (tab, order, token, documentId) => h.send({ type: 'TCGPRINT_ARM', orderId: order, token: makeUuid(token), clientVersion: '1.1.0' }, h.orderSender(tab, order, { documentId }));
+
+  assert.equal((await arm(1, ORDER_A, 101, 'd1')).ok, true);
+  assert.match((await arm(2, ORDER_B, 102, 'd2')).error, /already in progress/);
+
+  h.tabsMap.set(1, { id: 1, url: url(ORDER_A), documentId: 'd1-reloaded' });
+  assert.equal((await arm(2, ORDER_B, 103, 'd2')).ok, true);
+  assert.equal(h.sessionStore.get('pending').orderId, ORDER_B);
 });
